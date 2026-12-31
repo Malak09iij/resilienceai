@@ -1,0 +1,3 @@
+candidate,threshold,clean_recall,clean_fpr,damaged_recall,damaged_fpr,chosen
+phase1_forest,0.747575,0.864198,0.0172996,0.697531,0.0129009,True
+damage_trained_forest,0.931289,0.740741,0.0101266,0.652263,0.00824124,False

@@ -1,0 +1,49 @@
+# Every number that shapes an experiment lives here. All times are in seconds.
+
+capture:
+  n_browsers: 18
+  n_attackers: 6
+  sessions:            # one independent capture each: different seed, different clients
+    train:  {seed: 101, duration: 900, attacks: &known [brute_force, slow_brute_force, content_discovery, bulk_scraping]}
+    val:    {seed: 202, duration: 900, attacks: *known}
+    # password_spray never appears in training or validation: it is the "new" attack.
+    test1:  {seed: 301, duration: 600, attacks: &all [brute_force, slow_brute_force, content_discovery, bulk_scraping, password_spray]}
+    test2:  {seed: 302, duration: 600, attacks: *all}
+    test3:  {seed: 303, duration: 600, attacks: *all}
+    test4:  {seed: 304, duration: 600, attacks: *all}
+    test5:  {seed: 305, duration: 600, attacks: *all}
+
+pipeline:
+  window_seconds: 10
+  grace_seconds: 2         # wait this long after a window closes before deciding
+  max_event_age_seconds: 3600   # reject events claiming to be older than this on arrival
+  clock_skew_seconds: 1    # tolerate event_time slightly ahead of arrival_time
+
+models:
+  random_seed: 7
+  target_false_positive_rate: 0.01   # alert threshold = this quantile of benign VALIDATION scores
+  isolation_forest: {n_estimators: 300, max_samples: 256}
+  random_forest: {n_estimators: 300, min_samples_leaf: 3}
+
+health:
+  # Sources we expect to hear from in EVERY window, whether or not they send anything. A source
+  # that is listed here and silent is reported as degraded; it is never simply absent.
+  expected_sources: [gateway, auth]
+  noise_quantile: 0.99        # limits never sit below this quantile of clean validation readings
+  harm_tolerance: 0.05        # accept up to this much extra missed-attack rate on validation
+  silence_factor: 1.5         # a source is silent if quiet longer than 1.5x its longest clean gap
+  calibration_intensities: [0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]
+  calibration_seeds: [11, 12, 13]
+
+experiment:
+  fault_start: 120
+  fault_end: 480
+  seeds: [1, 2, 3, 4, 5]
+  matched_coverage_levels: [0.95, 0.9, 0.8, 0.7, 0.6, 0.5]
+  scenarios:
+    missing_fields:  {fault: missing_fields,  intensities: [0.1, 0.3, 0.5, 0.7]}
+    delayed_events:  {fault: delayed_events,  intensities: [0.1, 0.3, 0.5, 0.7]}
+    auth_outage:     {fault: source_outage,   intensities: [0.25, 0.5, 1.0], source: auth}
+    gateway_outage:  {fault: source_outage,   intensities: [0.25, 0.5, 1.0], source: gateway}
+    missing_records: {fault: missing_records, intensities: [0.1, 0.3, 0.5, 0.7]}
+    duplicates:      {fault: duplicates,      intensities: [0.3, 0.7]}

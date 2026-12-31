@@ -1,0 +1,66 @@
+# Phase 2 settings. Phase 1 keeps using default.yaml, which has not been changed.
+# Both phases share the pipeline, models and base health limits defined there.
+
+capture:
+  n_browsers: 18
+  n_attackers: 6
+  sessions:            # new recordings, made after the Phase 1 results were known
+    p2val:   {seed: 412, duration: 900, attacks: &known [brute_force, slow_brute_force, content_discovery, bulk_scraping]}
+    p2test1: {seed: 501, duration: 600, attacks: &all [brute_force, slow_brute_force, content_discovery, bulk_scraping, password_spray]}
+    p2test2: {seed: 502, duration: 600, attacks: *all}
+    p2test3: {seed: 503, duration: 600, attacks: *all}
+    p2test4: {seed: 504, duration: 600, attacks: *all}
+    p2test5: {seed: 505, duration: 600, attacks: *all}
+
+engine:
+  roster_windows: 3          # a client is "expected" if seen in ALL of the last 3 healthy windows
+  dedupe_memory_seconds: 600 # how long an event id is remembered
+  silent_volume_drop: 0.9    # losing 90% of normal volume counts as silent, not just degraded
+  blind_min_events: 3        # a field is "blind" if this many events lack it and none has it
+  incident_open_after: 2     # degraded windows in a row before an incident opens (silent: 1)
+  incident_close_after: 2    # healthy windows in a row before it closes
+
+hybrid:
+  # Budgets are policy choices: the share of benign client-windows we accept withholding.
+  # The matching score limits are then computed from validation data.
+  borderline_budget_healthy: 0.02
+  borderline_budget_degraded: 0.10
+  confidence_budget: 0.10    # for the plain confidence-based comparison policy
+  # A silent source only forces a group withhold if losing it raises misses by more than this.
+  essential_tolerance: 0.05
+  # Damaged copies of the TRAINING session used for the candidate "damage-trained" forest.
+  training_damage:
+    - {fault: missing_fields, intensity: 0.3}
+    - {fault: missing_fields, intensity: 0.6}
+    - {fault: missing_records, intensity: 0.3}
+    - {fault: missing_records, intensity: 0.6}
+    - {fault: delayed_events, intensity: 0.4}
+  # Damaged copies of the VALIDATION session used to choose models and limits.
+  validation_damage:
+    - {fault: missing_fields, intensity: 0.3}
+    - {fault: missing_fields, intensity: 0.5}
+    - {fault: missing_records, intensity: 0.3}
+    - {fault: missing_records, intensity: 0.5}
+    - {fault: delayed_events, intensity: 0.3}
+    - {fault: delayed_events, intensity: 0.5}
+  candidate_max_clean_loss: 0.02     # damage-trained forest may lose at most this clean recall
+  candidate_max_fpr: 0.03            # ...and must stay below this FPR on damaged validation data
+
+experiment:
+  fault_start: 120
+  fault_end: 480
+  seeds: [1, 2, 3]
+  scenarios:
+    missing_fields:  {faults: [{fault: missing_fields}],  intensities: [0.1, 0.3, 0.5, 0.7]}
+    delayed_events:  {faults: [{fault: delayed_events}],  intensities: [0.1, 0.3, 0.5, 0.7]}
+    missing_records: {faults: [{fault: missing_records}], intensities: [0.1, 0.3, 0.5, 0.7]}
+    duplicates:      {faults: [{fault: duplicates}],      intensities: [0.5]}
+    auth_outage:     {faults: [{fault: source_outage, source: auth}],    intensities: [0.5, 1.0]}
+    gateway_outage:  {faults: [{fault: source_outage, source: gateway}], intensities: [0.5, 1.0]}
+    # Combined faults: the intensity applies to every part unless a part fixes its own.
+    fields_and_delay:
+      faults: [{fault: missing_fields}, {fault: delayed_events}]
+      intensities: [0.3, 0.5]
+    auth_outage_and_loss:
+      faults: [{fault: source_outage, source: auth, intensity: 1.0}, {fault: missing_records}]
+      intensities: [0.3, 0.5]

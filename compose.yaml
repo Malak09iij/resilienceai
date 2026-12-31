@@ -1,0 +1,22 @@
+# Public demonstration settings. For normal local use, run `resilienceai serve` instead.
+services:
+  lab:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"     # reachable only through a reverse proxy on this host
+    environment:
+      RESILIENCEAI_DEMO: "1"
+      # Names visitors may use, plus localhost for the health check.
+      RESILIENCEAI_HOSTS: "localhost,127.0.0.1,${DEMO_HOST:-localhost}"
+      # The port above is bound to loopback, so only the proxy can set the visitor's address.
+      # Without this, all visitors would share one rate limit.
+      FORWARDED_ALLOW_IPS: "*"
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 200
+    restart: unless-stopped

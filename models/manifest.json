@@ -1,0 +1,84 @@
+{
+  "python": "3.12.3",
+  "scikit_learn": "1.10.0",
+  "config_sha256": "4335703a72b4193298ba436aa8459d194cc0ac7ee66b058a331f0870964dd624",
+  "training_data_sha256": {
+    "train": "12e2a0e79e29218c33c03abfc48bc95389f03028aef273509083a18d6ad57d3a",
+    "val": "bf8fdfbdbe61b6314f8ccfb0201be09cde2a160420cabc09a3f541aa9290c765"
+  },
+  "thresholds": {
+    "statistical_baseline": 6.683970847470801,
+    "isolation_forest": 0.6741634952995966,
+    "random_forest": 0.7475753381056753
+  },
+  "typical_volume": {
+    "gateway": 223.0,
+    "auth": 35.5
+  },
+  "strict_limits": {
+    "auth": {
+      "missing_field_rate": 0.0,
+      "late_rate": 0.0,
+      "duplicate_rate": 0.0,
+      "volume_drop": 0.3892957746478871,
+      "silence_seconds": 4.278599999999983
+    },
+    "gateway": {
+      "missing_field_rate": 0.0,
+      "late_rate": 0.0,
+      "duplicate_rate": 0.0,
+      "volume_drop": 0.20026905829596411,
+      "silence_seconds": 3.0745500000000447
+    }
+  },
+  "calibrated_limits": {
+    "statistical_baseline": {
+      "auth": {
+        "missing_field_rate": 0.14623048736785618,
+        "late_rate": 0.2243749729470576,
+        "duplicate_rate": 0.4748326333994097,
+        "volume_drop": 0.3892957746478871,
+        "silence_seconds": 4.278599999999983
+      },
+      "gateway": {
+        "missing_field_rate": 0.15040948821489386,
+        "late_rate": 0.22526068454867004,
+        "duplicate_rate": 0.47386436104251956,
+        "volume_drop": 0.20026905829596411,
+        "silence_seconds": 3.0745500000000447
+      }
+    },
+    "isolation_forest": {
+      "auth": {
+        "missing_field_rate": 0.14623048736785618,
+        "late_rate": 0.1339025106225862,
+        "duplicate_rate": 0.4748326333994097,
+        "volume_drop": 0.3892957746478871,
+        "silence_seconds": 4.278599999999983
+      },
+      "gateway": {
+        "missing_field_rate": 0.15040948821489386,
+        "late_rate": 0.13376601737573363,
+        "duplicate_rate": 0.47386436104251956,
+        "volume_drop": 0.20026905829596411,
+        "silence_seconds": 3.0745500000000447
+      }
+    },
+    "random_forest": {
+      "auth": {
+        "missing_field_rate": 0.24556562395382442,
+        "late_rate": 0.2243749729470576,
+        "duplicate_rate": 0.4748326333994097,
+        "volume_drop": 0.3892957746478871,
+        "silence_seconds": 4.278599999999983
+      },
+      "gateway": {
+        "missing_field_rate": 0.2503548092220067,
+        "late_rate": 0.22526068454867004,
+        "duplicate_rate": 0.47386436104251956,
+        "volume_drop": 0.24626307922272048,
+        "silence_seconds": 3.0745500000000447
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resilienceai"
+version = "0.2.0"
+description = "Evaluating machine learning threat detection under security infrastructure failures"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Malak Jadallah" }]
+dependencies = [
+  "numpy>=2.4",
+  "pandas>=3.0",
+  "scikit-learn>=1.9",
+  "matplotlib>=3.10",
+  "joblib>=1.5",
+  "pyyaml>=6.0",
+  "fastapi>=0.120",
+  "uvicorn>=0.35",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff>=0.15", "httpx>=0.28"]
+e2e = ["playwright>=1.50"]
+
+[project.scripts]
+resilienceai = "resilienceai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["e2e", "node_modules"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

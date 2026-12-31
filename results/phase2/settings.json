@@ -1,0 +1,21 @@
+{
+  "main_model": "phase1_forest",
+  "threshold": 0.7475753381056753,
+  "fallback_threshold": {
+    "gateway": 0.932451317916509,
+    "auth": 0.8526753289273697
+  },
+  "borderline_from": {
+    "OK": 0.5795301655568429,
+    "DEGRADED": 0.20986998472740817
+  },
+  "fallback_borderline_from": {
+    "gateway": 0.33010481309912515,
+    "auth": 0.13390176728084993
+  },
+  "essential": {
+    "gateway": true,
+    "auth": true
+  },
+  "confidence_from": 0.15346734245575827
+}
